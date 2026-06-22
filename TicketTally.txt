@@ -1,0 +1,297 @@
+1.) Create entity folder and create enums folder
+
+2.) create files inside entity and enums folder
+-> entity 
+Event.java
+GateLog.java
+ReportEntity.java
+SystemUser.java
+Ticket.java
+TicketTier.java
+
+-> enums
+EventStatus.java
+UserRole.java
+
+
+3.) create table inside 
+    1.) ----------> SystemUser.java
+
+    package com.example.demo.entity;
+
+    import com.example.demo.enums.UserRole;
+    import jakarta.persistence.*;
+
+    @Entity
+    @Table(name = "users")
+    public class SystemUser {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(unique = true)
+    private String username;
+
+    private String password;
+
+    private String fullName;
+
+    private String email;
+
+    @Enumerated(EnumType.STRING)
+    private UserRole role;
+
+    public SystemUser() {
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getFullName() {
+        return fullName;
+    }
+
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public UserRole getRole() {
+        return role;
+    }
+
+    public void setRole(UserRole role) {
+        this.role = role;
+    }
+}
+
+    2.) ------> Event.java
+        package com.example.demo.entity;
+
+        import jakarta.persistence.*;
+        import jakarta.validation.constraints.NotBlank;
+
+        import java.time.LocalDateTime;
+        import java.util.List;
+
+        import com.example.demo.enums.EventStatus;
+
+        @Entity
+        @Table(name = "events")
+        public class Event {
+
+        @Id
+        private Long id;
+
+        @NotBlank
+        private String title;
+
+        private String venue;
+
+        private LocalDateTime startTime;
+
+        @Enumerated(EnumType.STRING)
+        private EventStatus status;
+
+        @OneToMany(mappedBy = "event")
+        private List<TicketTier> tiers;
+
+        public Event() {
+        }
+
+        public Event(Long id,
+                    String title,
+                    String venue,
+                    LocalDateTime startTime,
+                    EventStatus status,
+                    List<TicketTier> tiers) {
+            this.id = id;
+            this.title = title;
+            this.venue = venue;
+            this.startTime = startTime;
+            this.status = status;
+            this.tiers = tiers;
+        }
+
+        public Long getId() {
+            return id;
+        }
+
+        public void setId(Long id) {
+            this.id = id;
+        }
+
+        public String getTitle() {
+            return title;
+        }
+
+        public void setTitle(String title) {
+            this.title = title;
+        }
+
+        public String getVenue() {
+            return venue;
+        }
+
+        public void setVenue(String venue) {
+            this.venue = venue;
+        }
+
+        public LocalDateTime getStartTime() {
+            return startTime;
+        }
+
+        public void setStartTime(LocalDateTime startTime) {
+            this.startTime = startTime;
+        }
+
+        public EventStatus getStatus() {
+            return status;
+        }
+
+        public void setStatus(EventStatus status) {
+            this.status = status;
+        }
+
+        public List<TicketTier> getTiers() {
+            return tiers;
+        }
+
+        public void setTiers(List<TicketTier> tiers) {
+            this.tiers = tiers;
+        }
+    }
+
+    3.) -------> TicketTier.java
+    package com.example.demo.entity;
+
+    import jakarta.persistence.*;
+
+    @Entity
+    @Table(name = "ticket_tiers")
+    public class TicketTier {
+
+        @Id
+        private Long id;
+
+        private String tierName;
+
+        private Double price;
+
+        private Integer capacity;
+
+        private Integer remainingQuantity;
+
+        @ManyToOne
+        @JoinColumn(name = "event_id")
+        private Event event;
+
+        public TicketTier() {
+        }
+
+        public TicketTier(Long id,
+                        String tierName,
+                        Double price,
+                        Integer capacity,
+                        Integer remainingQuantity,
+                        Event event) {
+            this.id = id;
+            this.tierName = tierName;
+            this.price = price;
+            this.capacity = capacity;
+            this.remainingQuantity = remainingQuantity;
+            this.event = event;
+        }
+
+        public Long getId() {
+            return id;
+        }
+
+        public void setId(Long id) {
+            this.id = id;
+        }
+
+        public String getTierName() {
+            return tierName;
+        }
+
+        public void setTierName(String tierName) {
+            this.tierName = tierName;
+        }
+
+        public Double getPrice() {
+            return price;
+        }
+
+        public void setPrice(Double price) {
+            this.price = price;
+        }
+
+        public Integer getCapacity() {
+            return capacity;
+        }
+
+        public void setCapacity(Integer capacity) {
+            this.capacity = capacity;
+        }
+
+        public Integer getRemainingQuantity() {
+            return remainingQuantity;
+        }
+
+        public void setRemainingQuantity(Integer remainingQuantity) {
+            this.remainingQuantity = remainingQuantity;
+        }
+
+        public Event getEvent() {
+            return event;
+        }
+
+        public void setEvent(Event event) {
+            this.event = event;
+        }
+    }
+
+4.) ----> application.properties
+
+    spring.application.name=demo
+    # for https
+    server.forward-headers-strategy=framework 
+
+    spring.datasource.url=jdbc:mysql://localhost:3306/eventdb
+    spring.datasource.username=root
+    spring.datasource.password=siddhu1994
+
+    spring.jpa.hibernate.ddl-auto=update
+    spring.jpa.show-sql=true
+
+    spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQLDialect
